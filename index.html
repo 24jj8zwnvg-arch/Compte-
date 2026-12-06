@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef1ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121916" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Suivi Budget Mensuel</title>
+<style>
+:root{--bg:#eef1ec;--card:#fff;--ink:#1c2a25;--mute:#6b7a73;--line:#d6ddd7;--in:#1f7a4d;--out:#b3372f;--enc:#b8700a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121916;--card:#1a2420;--ink:#e8efe9;--mute:#8fa097;--line:#2c3a34;--in:#4cc38a;--out:#ff7a6e;--enc:#f0a53c;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0 auto;max-width:560px;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Helvetica Neue",sans-serif;padding:env(safe-area-inset-top) 16px calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.t{font:600 20px ui-serif,"New York",Georgia,serif;padding:8px 12px;border-radius:10px}
+.arr{width:44px;height:44px;border-radius:50%;font-size:24px;color:var(--mute)}.arr:disabled{opacity:.25}
+.ledger{background:var(--card);border-radius:16px;padding:6px 18px 18px;border:1px solid var(--line)}
+.r{display:flex;justify-content:space-between;align-items:baseline;width:100%;padding:12px 0;border-bottom:1px dashed var(--line);text-align:left}
+.n{font-variant-numeric:tabular-nums;font-weight:600}
+.in,.pos{color:var(--in)}.out,.neg{color:var(--out)}.enc{color:var(--enc)}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding-top:16px;border-top:2px solid var(--ink)}
+.sum{font:700 38px/1 ui-serif,"New York",Georgia,serif;font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:13px;margin:8px 4px 0}
+h3{margin:26px 4px 6px;font-size:15px;color:var(--mute);font-weight:600}
+.op{display:flex;gap:12px;align-items:baseline;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);text-align:left}
+.op .d{width:46px;color:var(--mute);font-size:13px;flex:none}.op .l{flex:1;min-width:0;overflow-wrap:anywhere}
+.op .a{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.empty{color:var(--mute);padding:20px 4px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:999px;padding:15px 30px;font-weight:600;box-shadow:0 6px 20px #0004}
+dialog{margin:auto auto 0;width:100%;max-width:560px;border:0;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0006}
+h2{margin:0 0 8px;font:600 20px ui-serif,"New York",Georgia,serif}
+.f{display:block;margin:12px 0;color:var(--mute);font-size:13px}
+.f input{display:block;width:100%;margin-top:4px;font-size:17px;font-family:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:8px}.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid var(--line)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1;padding:14px;border-radius:12px;font-weight:600;border:1px solid var(--line)}
+.btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btns .del{color:var(--out)}
+.mrow{display:flex;justify-content:space-between;width:100%;padding:13px 4px;border-bottom:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--in);outline-offset:2px}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog>
+<script>
+const KEY='budget-v1',E=(d,l,t,a)=>({id:Math.random().toString(36).slice(2,9),d,l,t,a});
+const SEED={months:{
+'2026-09':{start:-271.45,enc:-472,entries:[
+E('2026-09-18','Facture 20263','in',120),E('2026-09-20','Facture 20264','in',80),E('2026-09-18','Essence','out',87.14),
+E('2026-09-22','Amazon disques de ponçage','out',32.42),E('2026-09-23','Boîtier Amazon','out',6.98),E('2026-09-23','Café merling','out',5),
+E('2026-09-23','Amazon ssd 240g','out',42.99),E('2026-09-24','Loge','out',79.2),E('2026-09-25','Marie blachere','out',15.6),
+E('2026-09-25','Rakuten','out',0.9),E('2026-09-25','Facture 20262','in',150),E('2026-09-25','Facture 20267','in',50),
+E('2026-09-28','','in',240),E('2026-09-28','Amazon.','out',101.31),E('2026-09-28','Application Fiat','out',9.99),
+E('2026-09-28','Concert Emmie jok’air 110.60€','out',null),E('2026-09-28','Clé w11 0,90','out',null)]},
+'2026-12':{start:-620.28,enc:-487.53,entries:[]}}};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.months)S=SEED;
+const keys=()=>Object.keys(S.months).sort();
+let cur;try{cur=localStorage.getItem('budget-cur')}catch(e){}
+if(!S.months[cur])cur=keys().pop();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('budget-cur',cur)}catch(e){}};
+const r2=n=>Math.round(n*100)/100;
+const eur=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mname=k=>{const[y,m]=k.split('-'),s=new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
+const tot=m=>{let i=0,o=0;m.entries.forEach(e=>{if(e.a)e.t==='in'?i+=e.a:o+=e.a});i=r2(i);o=r2(o);return{i,o,f:r2(m.start+i-o+m.enc)}};
+const $=id=>document.getElementById(id),dlg=$('dlg');
+const open=h=>{dlg.innerHTML=h;dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function render(){
+ const ks=keys(),i=ks.indexOf(cur),m=S.months[cur],t=tot(m);
+ const rows=m.entries.map((e,n)=>({e,n})).sort((a,b)=>a.e.d<b.e.d?1:a.e.d>b.e.d?-1:b.n-a.n);
+ $('app').innerHTML=`<header><button class=arr id=pv ${i<1?'disabled':''} aria-label="Mois précédent">‹</button><button class=t id=mp>${mname(cur)}</button><button class=arr id=nx ${i>=ks.length-1?'disabled':''} aria-label="Mois suivant">›</button></header>
+ <section class=ledger>
+ <button class=r id=bs><span>Solde de départ</span><b class=n>${eur(m.start)}</b></button>
+ <div class=r><span>Recettes</span><b class="n in">+ ${eur(t.i)}</b></div>
+ <div class=r><span>Dépenses</span><b class="n out">− ${eur(t.o)}</b></div>
+ <button class=r id=be><span>Encours mois suivant</span><b class="n enc">${eur(m.enc)}</b></button>
+ <div class=total><span>Solde final</span><strong class="sum ${t.f<0?'neg':'pos'}">${eur(t.f)}</strong></div></section>
+ <p class=hint>Touchez le solde de départ ou l’encours pour les modifier.</p>
+ <h3>Opérations (${m.entries.length})</h3>
+ ${rows.length?rows.map(({e})=>`<button class=op data-id=${e.id}><span class=d>${new Date(e.d+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span><span class=l>${esc(e.l)||'<i>(sans libellé)</i>'}</span>${e.a?`<span class="a ${e.t}">${e.t==='in'?'+':'−'} ${eur(e.a)}</span>`:'<span class="a" style="color:var(--mute)">montant ?</span>'}</button>`).join(''):'<p class=empty>Aucune opération ce mois-ci. Touchez « Ajouter » pour commencer.</p>'}
+ <button class=fab id=add>+ Ajouter</button>`;
+ $('pv').onclick=()=>go(ks[i-1]);$('nx').onclick=()=>go(ks[i+1]);$('mp').onclick=months;$('add').onclick=()=>edit();
+ $('bs').onclick=()=>val('start','Solde de départ');$('be').onclick=()=>val('enc','Encours mois suivant');
+ document.querySelectorAll('.op').forEach(b=>b.onclick=()=>edit(b.dataset.id));
+}
+const go=k=>{if(k){cur=k;save();render()}};
+function val(f,title){const m=S.months[cur];
+ open(`<h2>${title}</h2><label class=f>Montant (€), négatif possible<input id=v inputmode=decimal value="${String(m[f]).replace('.',',')}"></label><div class=btns><button id=c>Annuler</button><button class=pri id=s>Enregistrer</button></div>`);
+ $('c').onclick=()=>dlg.close();
+ $('s').onclick=()=>{const n=num($('v').value);if(n===null)return $('v').focus();m[f]=r2(n);save();dlg.close();render()}}
+function edit(id){const m=S.months[cur],ex=id&&m.entries.find(x=>x.id===id),today=new Date().toLocaleDateString('sv');
+ const e=ex||{t:'out',l:'',a:null,d:today.slice(0,7)===cur?today:cur+'-01'};
+ open(`<h2>${ex?'Modifier l’opération':'Nouvelle opération'}</h2>
+ <div class=seg><label><input type=radio name=t value=out ${e.t==='out'?'checked':''}><span>Dépense</span></label><label><input type=radio name=t value=in ${e.t==='in'?'checked':''}><span>Recette</span></label></div>
+ <label class=f>Montant (€)<input id=a inputmode=decimal placeholder="0,00" value="${e.a==null?'':String(e.a).replace('.',',')}"></label>
+ <label class=f>Libellé<input id=l value="${esc(e.l)}"></label>
+ <label class=f>Date<input id=d type=date value="${e.d}"></label>
+ <div class=btns>${ex?'<button class=del id=x>Supprimer</button>':''}<button id=c>Annuler</button><button class=pri id=s>Enregistrer</button></div>`);
+ $('c').onclick=()=>dlg.close();
+ if(ex)$('x').onclick=()=>{if(confirm('Supprimer cette opération ?')){m.entries=m.entries.filter(x=>x.id!==id);save();dlg.close();render()}};
+ $('s').onclick=()=>{const a=num($('a').value),l=$('l').value.trim();if(a===null&&!l)return $('a').focus();
+  const o={t:document.querySelector('[name=t]:checked').value,a:a===null?null:r2(Math.abs(a)),l,d:$('d').value||e.d};
+  if(ex)Object.assign(ex,o);else m.entries.push({id:Math.random().toString(36).slice(2,9),...o});
+  save();dlg.close();render()}}
+function months(){const ks=keys().reverse();
+ open(`<h2>Mois</h2>${ks.map(k=>{const f=tot(S.months[k]).f;return`<button class=mrow data-k=${k}><span>${mname(k)}</span><b class="n ${f<0?'neg':'pos'}">${eur(f)}</b></button>`}).join('')}
+ <div class=btns><button id=nm>Nouveau mois</button></div>
+ <div class=btns><button id=ex>Exporter</button><button id=im>Importer</button></div><input type=file id=fi accept=".json,application/json" hidden>`);
+ document.querySelectorAll('.mrow').forEach(b=>b.onclick=()=>{dlg.close();go(b.dataset.k)});
+ $('nm').onclick=()=>{const last=keys().pop(),[y,m]=last.split('-').map(Number),d=new Date(y,m,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  S.months[k]={start:tot(S.months[last]).f,enc:0,entries:[]};dlg.close();go(k)};
+ $('ex').onclick=async()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),name='budget-'+new Date().toLocaleDateString('sv')+'.json',f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+ $('im').onclick=()=>$('fi').click();
+ $('fi').onchange=async ev=>{try{const j=JSON.parse(await ev.target.files[0].text());if(!j.months)throw 0;
+  if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){S=j;cur=keys().pop();save();dlg.close();render()}}catch(e){alert('Fichier de sauvegarde invalide.')}}}
+render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
